@@ -1,0 +1,2 @@
+strategy,backtest_start,backtest_end,trades,profit_pct,profit_abs,cagr_pct,sharpe,sortino,profit_factor,max_drawdown_pct,winrate_pct,final_balance,source
+EnhancedEmaMomentumStrategy,2023-06-20 12:00:00,2026-06-10 00:00:00,202,0.9164959434,91.64959434,0.30738148405999866,0.38979748489907295,0.7993566241833847,1.2935262649361636,0.3204596222311366,46.53465346534654,10091.64959434,user_data/backtest_results/enhanced_fee001-2026-06-11_10-44-20.zip

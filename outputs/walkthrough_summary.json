@@ -1,0 +1,38 @@
+[
+  {
+    "pair": "BTC/USDT:USDT",
+    "rows": 4497,
+    "valid_indicator_rows": 4378,
+    "enter_long": 1747,
+    "enter_short": 1391,
+    "exit_long": 2631,
+    "exit_short": 2987,
+    "mismatches": {
+      "enter_long": 0,
+      "enter_short": 0,
+      "exit_long": 0,
+      "exit_short": 0
+    },
+    "first_valid_date": "2023-06-12 18:00:00+00:00",
+    "last_date": "2026-06-11 00:00:00+00:00",
+    "last_realized_vol": 0.41287856879959434
+  },
+  {
+    "pair": "ETH/USDT:USDT",
+    "rows": 4497,
+    "valid_indicator_rows": 4378,
+    "enter_long": 1408,
+    "enter_short": 1553,
+    "exit_long": 2970,
+    "exit_short": 2825,
+    "mismatches": {
+      "enter_long": 0,
+      "enter_short": 0,
+      "exit_long": 0,
+      "exit_short": 0
+    },
+    "first_valid_date": "2023-06-12 18:00:00+00:00",
+    "last_date": "2026-06-11 00:00:00+00:00",
+    "last_realized_vol": 0.5589863374475197
+  }
+]

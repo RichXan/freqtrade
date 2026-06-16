@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Freqtrade BTC/ETH 策略升级验证报告</title>
+  <style>
+    :root {
+      --ink: #17211b;
+      --muted: #627067;
+      --paper: #f7f5ef;
+      --panel: #fffdfa;
+      --line: #d8d2c4;
+      --green: #0f7c59;
+      --red: #b44434;
+      --amber: #9c6b17;
+      --blue: #245f88;
+      --shadow: 0 18px 42px rgba(43, 39, 30, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(23, 33, 27, 0.045) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(23, 33, 27, 0.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 28px 28px;
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      line-height: 1.55;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 36px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero,
+    section,
+    .note {
+      background: rgba(255, 253, 250, 0.92);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 34px;
+    }
+
+    .kicker {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 720px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 24px;
+    }
+
+    .meta div,
+    .metric {
+      background: #f2eee4;
+      border: 1px solid #ded6c6;
+      padding: 14px;
+    }
+
+    .label {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .value {
+      font-size: 19px;
+      font-weight: 750;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .metric {
+      min-height: 104px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .positive {
+      color: var(--green);
+    }
+
+    .negative {
+      color: var(--red);
+    }
+
+    .neutral {
+      color: var(--blue);
+    }
+
+    section {
+      margin: 18px 0;
+      padding: 28px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 17px;
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    ul {
+      margin: 10px 0 0;
+      padding-left: 21px;
+    }
+
+    code {
+      background: #ece6d8;
+      border: 1px solid #ddd3c0;
+      padding: 2px 6px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e6dfd0;
+      padding: 11px 12px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: #ebe4d5;
+      color: #384139;
+      font-weight: 750;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .callout {
+      border-left: 5px solid var(--amber);
+      background: #fff8e9;
+      padding: 14px 16px;
+      margin: 16px 0;
+    }
+
+    .ok {
+      border-left-color: var(--green);
+      background: #ecf7f1;
+    }
+
+    .risk {
+      border-left-color: var(--red);
+      background: #fff0ed;
+    }
+
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .links a {
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: #f4efe4;
+      padding: 13px 14px;
+      font-weight: 700;
+    }
+
+    .links a:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 18px 0 0;
+    }
+
+    @media (max-width: 860px) {
+      header,
+      .metric-grid,
+      .links {
+        grid-template-columns: 1fr;
+      }
+
+      .shell {
+        width: min(100% - 24px, 1180px);
+        padding-top: 16px;
+      }
+
+      .hero,
+      section,
+      .meta {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="hero">
+        <p class="kicker">Freqtrade Research Report</p>
+        <h1>BTC / ETH 策略升级验证</h1>
+        <p class="subtitle">
+          本报告把原 EMA 动量波动率策略与增强版策略、三个 benchmark 放在同一 OKX USDT 永续数据集下比较。
+          结论是：增强版显著降低交易频率和回撤，修复原始 <code>signal_reversal</code> 大亏损问题，但仍未击败简单 EMA crossover benchmark。
+        </p>
+      </div>
+      <div class="meta">
+        <div>
+          <span class="label">生成日期</span>
+          <span class="value">2026-06-11</span>
+        </div>
+        <div>
+          <span class="label">验证数据</span>
+          <span class="value">OKX USDT 永续</span>
+        </div>
+        <div>
+          <span class="label">Freqtrade 镜像</span>
+          <span class="value">develop</span>
+        </div>
+        <div>
+          <span class="label">增强策略</span>
+          <span class="value">Enhanced EMA</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <span class="label">增强策略收益</span>
+        <strong class="positive">+1.12%</strong>
+        <span>完整回测区间</span>
+      </div>
+      <div class="metric">
+        <span class="label">最大回撤</span>
+        <strong class="positive">0.31%</strong>
+        <span>原策略为 1.09%</span>
+      </div>
+      <div class="metric">
+        <span class="label">交易数</span>
+        <strong class="neutral">204</strong>
+        <span>原策略为 729</span>
+      </div>
+      <div class="metric">
+        <span class="label">高费率压力</span>
+        <strong class="positive">+0.92%</strong>
+        <span><code>--fee 0.001</code></span>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. 改造内容</h2>
+      <p>保留原策略 <code>EmaMomentumVolatilityStrategy</code> 不动，新增增强版策略与 benchmark 文件：</p>
+      <ul>
+        <li><code>/home/xan/freqtrade/user_data/strategies/EnhancedEmaMomentumStrategy.py</code></li>
+        <li><code>/home/xan/freqtrade/user_data/strategies/BenchmarkStrategies.py</code></li>
+      </ul>
+      <p>增强策略新增 ADX 趋势强度过滤、慢 EMA slope 方向过滤、ATR breakout 确认、BTC/ETH 独立参数 profile，并将 volatility targeting 拆成仓位调整与杠杆调整两个部分。</p>
+    </section>
+
+    <section>
+      <h2>2. 完整回测对比</h2>
+      <p>时间范围：2023-06-20 12:00:00 至 2026-06-10 00:00:00。初始资金 10000 USDT，默认手续费为 OKX 回测默认 0.05%/side。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th>交易数</th>
+              <th>收益率</th>
+              <th>Sharpe</th>
+              <th>Sortino</th>
+              <th>Profit factor</th>
+              <th>最大回撤</th>
+              <th>胜率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>原策略</td>
+              <td>729</td>
+              <td class="positive">+1.07%</td>
+              <td>0.43</td>
+              <td>0.76</td>
+              <td>1.10</td>
+              <td>1.09%</td>
+              <td>38.00%</td>
+            </tr>
+            <tr>
+              <td>增强策略</td>
+              <td>204</td>
+              <td class="positive">+1.12%</td>
+              <td>0.48</td>
+              <td>1.02</td>
+              <td>1.37</td>
+              <td>0.31%</td>
+              <td>47.06%</td>
+            </tr>
+            <tr>
+              <td>Hold-style benchmark</td>
+              <td>2</td>
+              <td class="positive">+1.08%</td>
+              <td>0.03</td>
+              <td>-100.00</td>
+              <td>12.69</td>
+              <td>0.09%</td>
+              <td>50.00%</td>
+            </tr>
+            <tr>
+              <td>Simple EMA crossover benchmark</td>
+              <td>151</td>
+              <td class="positive">+3.26%</td>
+              <td>0.46</td>
+              <td>2.87</td>
+              <td>1.97</td>
+              <td>0.62%</td>
+              <td>26.49%</td>
+            </tr>
+            <tr>
+              <td>Pure momentum benchmark</td>
+              <td>952</td>
+              <td class="positive">+0.03%</td>
+              <td>0.01</td>
+              <td>0.03</td>
+              <td>1.00</td>
+              <td>2.10%</td>
+              <td>30.88%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        增强策略相对原策略：交易数减少约 72%，最大回撤从 1.09% 降到 0.31%，胜率从 38.00% 升至 47.06%，Profit factor 从 1.10 升至 1.37。
+      </div>
+      <div class="callout risk">
+        关键约束：Simple EMA crossover benchmark 的总收益更高。增强策略更稳，但不能视为最终可实盘 alpha。
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Signal Reversal 问题</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>原策略 Exit reason</th>
+              <th>交易数</th>
+              <th>收益贡献</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>signal_reversal</code></td><td>544</td><td class="negative">-9.19%</td></tr>
+            <tr><td><code>roi</code></td><td>131</td><td class="positive">+8.98%</td></tr>
+            <tr><td><code>trailing_stop_loss</code></td><td>46</td><td class="positive">+2.20%</td></tr>
+            <tr><td><code>stop_loss</code></td><td>6</td><td class="negative">-0.88%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" style="margin-top: 14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>增强策略 Exit reason</th>
+              <th>交易数</th>
+              <th>收益贡献</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>roi</code></td><td>75</td><td class="positive">+3.50%</td></tr>
+            <tr><td><code>trailing_stop_loss</code></td><td>18</td><td class="positive">+0.61%</td></tr>
+            <tr><td><code>momentum_fade_profit_long</code></td><td>2</td><td class="positive">+0.04%</td></tr>
+            <tr><td><code>momentum_fade_profit_short</code></td><td>1</td><td class="positive">+0.02%</td></tr>
+            <tr><td><code>atr_breakdown_long</code></td><td>3</td><td class="negative">-0.19%</td></tr>
+            <tr><td><code>atr_breakdown_short</code></td><td>3</td><td class="negative">-0.21%</td></tr>
+            <tr><td><code>stop_loss</code></td><td>7</td><td class="negative">-0.46%</td></tr>
+            <tr><td><code>stale_loser</code></td><td>95</td><td class="negative">-2.19%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>旧的 <code>signal_reversal</code> 大额亏损已移除。新的主要亏损来源是 <code>stale_loser</code>，下一轮应重点优化趋势未延续但也未触发止盈的持仓处理。</p>
+    </section>
+
+    <section>
+      <h2>4. Walk-forward 验证</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>区间</th>
+              <th>实际回测起止</th>
+              <th>交易数</th>
+              <th>收益率</th>
+              <th>Sharpe</th>
+              <th>Profit factor</th>
+              <th>最大回撤</th>
+              <th>胜率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>20230514-20240514</td>
+              <td>2023-06-20 12:00 -> 2024-05-14 00:00</td>
+              <td>51</td>
+              <td class="positive">+0.39%</td>
+              <td>0.56</td>
+              <td>1.55</td>
+              <td>0.17%</td>
+              <td>45.10%</td>
+            </tr>
+            <tr>
+              <td>20240514-20250514</td>
+              <td>2024-05-14 00:00 -> 2025-05-14 00:00</td>
+              <td>76</td>
+              <td class="positive">+0.28%</td>
+              <td>0.34</td>
+              <td>1.22</td>
+              <td>0.28%</td>
+              <td>50.00%</td>
+            </tr>
+            <tr>
+              <td>20250514-20260610</td>
+              <td>2025-05-14 00:00 -> 2026-06-10 00:00</td>
+              <td>77</td>
+              <td class="positive">+0.47%</td>
+              <td>0.60</td>
+              <td>1.45</td>
+              <td>0.31%</td>
+              <td>45.45%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout ok">原策略最近一段为 -0.58%，增强策略最近一段为 +0.47%，最近区间退化问题有改善。</div>
+    </section>
+
+    <section>
+      <h2>5. 高费率 / 滑点压力测试</h2>
+      <p>使用 <code>--fee 0.001</code>，相当于开仓和平仓各按 0.10% 计费，用于粗略覆盖更高手续费与滑点压力。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th>交易数</th>
+              <th>收益率</th>
+              <th>Sharpe</th>
+              <th>Profit factor</th>
+              <th>最大回撤</th>
+              <th>胜率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>增强策略 fee=0.001</td>
+              <td>202</td>
+              <td class="positive">+0.92%</td>
+              <td>0.39</td>
+              <td>1.29</td>
+              <td>0.32%</td>
+              <td>46.53%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>增强策略在高费率压力下仍为正，但收益边际偏薄。</p>
+    </section>
+
+    <section>
+      <h2>6. Walk-through 信号审计</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pair</th>
+              <th>K 线数</th>
+              <th>有效指标行</th>
+              <th>多头入场</th>
+              <th>空头入场</th>
+              <th>多头退出</th>
+              <th>空头退出</th>
+              <th>Mismatch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>BTC/USDT:USDT</td>
+              <td>4497</td>
+              <td>4368</td>
+              <td>158</td>
+              <td>92</td>
+              <td>1408</td>
+              <td>1965</td>
+              <td class="positive">0</td>
+            </tr>
+            <tr>
+              <td>ETH/USDT:USDT</td>
+              <td>4497</td>
+              <td>4368</td>
+              <td>151</td>
+              <td>90</td>
+              <td>1748</td>
+              <td>1576</td>
+              <td class="positive">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>7. 产物链接</h2>
+      <div class="links">
+        <a href="enhanced_compare_summary.csv">完整对比 CSV</a>
+        <a href="enhanced_walkforward_summary.csv">Walk-forward CSV</a>
+        <a href="enhanced_fee_stress_summary.csv">高费率压力测试 CSV</a>
+        <a href="walkthrough_enhanced_summary.json">Walk-through JSON</a>
+        <a href="walkthrough_enhanced_signal_samples.csv">Walk-through 样本 CSV</a>
+        <a href="freqtrade_strategy_upgrade_report.md">Markdown 原报告</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>8. 量化结论</h2>
+      <p>
+        增强版完成了本轮目标：减少震荡期交易、降低回撤、消除原始 <code>signal_reversal</code> 大额亏损，并让最近 walk-forward 区间从负转正。
+      </p>
+      <p>
+        它仍不是可直接实盘的强 alpha。最大问题是 simple EMA crossover benchmark 在同数据、同手续费、同 pair 下总收益更高。
+        下一轮研究应围绕两个方向：避免过度过滤长期趋势行情，以及优化 <code>stale_loser</code> 退出。
+      </p>
+      <div class="callout">
+        建议下一轮做消融实验：ADX only、slope only、ATR breakout only、去掉 stale loser、放宽 breakout，逐个确认哪个组件真正贡献收益和风险改善。
+      </div>
+    </section>
+
+    <footer>
+      本 HTML 为静态文件，可直接用浏览器打开。报告仅用于策略研究与工程验证，不构成投资建议。
+    </footer>
+  </main>
+</body>
+</html>

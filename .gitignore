@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Freqtrade generated data
+work/freqtrade_strategy/user_data/data/
+work/freqtrade_strategy/user_data/backtest_results/
+work/ft_test_user_data/
+
+# Logs and temporary experiments
+work/*.log
+work/make_test_config.py
+work/ft_*.json
+work/freqtrade_strategy/user_data/config_gate_futures_backtest.json
+work/freqtrade_strategy/user_data/config_kucoin_futures_backtest.json
+
+# Runtime / local config that may contain credentials
+user_data/data/
+user_data/backtest_results/
+user_data/logs/
+user_data/freqtrade.log*
+user_data/config*.json
+!work/freqtrade_strategy/user_data/config_okx_futures_backtest.json
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
